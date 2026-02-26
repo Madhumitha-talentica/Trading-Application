@@ -1,0 +1,48 @@
+.watchlist {
+    width: 25%;
+    padding: 1rem;
+    border-right: 1px solid #333;
+}
+
+.watchlist h2 {
+    margin-top: 0;
+}
+
+.add-ticker {
+    display: flex;
+    margin-bottom: 1rem;
+}
+
+.add-ticker input {
+    flex-grow: 1;
+    margin-right: 0.5rem;
+}
+
+.watchlist ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.watchlist li {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #333;
+}
+
+.watchlist li.selected {
+    background-color: #333;
+}
+
+.ticker-name {
+    font-weight: bold;
+}
+
+.ticker-change.positive {
+    color: #4caf50;
+}
+
+.ticker-change.negative {
+    color: #f44336;
+}
