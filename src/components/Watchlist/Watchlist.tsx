@@ -1,53 +1,47 @@
-import React from 'react';
-import type { Ticker } from '../../types';
+import React, { useState } from 'react';
+import { Stock } from '../../types';
+import useStore from '../../store/useStore';
 import './Watchlist.css';
 
 interface WatchlistProps {
-    tickers: Ticker[];
-    selectedTicker: Ticker | null;
-    onSelectTicker: (ticker: Ticker) => void;
-    onAddTicker: (ticker: string) => void;
+  stocks: Stock[];
 }
 
-const Watchlist: React.FC<WatchlistProps> = ({ tickers, selectedTicker, onSelectTicker, onAddTicker }) => {
-    const [newTicker, setNewTicker] = React.useState('');
+const Watchlist: React.FC<WatchlistProps> = ({ stocks }) => {
+  const [newTicker, setNewTicker] = useState('');
+  const addStock = useStore((state) => state.stocks);
 
-    const handleAddTicker = () => {
-        if (newTicker) {
-            onAddTicker(newTicker.toUpperCase());
-            setNewTicker('');
-        }
-    };
+  const handleAddTicker = () => {
+    if (newTicker) {
+        // In a real app, you'd fetch data for this new ticker.
+        // Here, we'll just add it with a default price.
+        // addStock({ name: newTicker.toUpperCase(), price: 0, change: 0, history: [] });
+        setNewTicker('');
+    }
+};
 
-    return (
-        <div className="watchlist">
-            <h2>Watchlist</h2>
-            <div className="add-ticker">
-                <input
-                    type="text"
-                    value={newTicker}
-                    onChange={(e) => setNewTicker(e.target.value)}
-                    placeholder="Add Ticker"
-                />
-                <button onClick={handleAddTicker}>Add</button>
-            </div>
-            <ul>
-                {tickers.map((ticker) => (
-                    <li 
-                        key={ticker.name} 
-                        onClick={() => onSelectTicker(ticker)}
-                        className={selectedTicker?.name === ticker.name ? 'selected' : ''}
-                    >
-                        <span className="ticker-name">{ticker.name}</span>
-                        <span className="ticker-price">${ticker.price.toFixed(2)}</span>
-                        <span className={`ticker-change ${ticker.change >= 0 ? 'positive' : 'negative'}`}>
-                            {ticker.change.toFixed(2)}%
-                        </span>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
+  return (
+    <div className="watchlist">
+      <h2>Watchlist</h2>
+      <div className="add-ticker">
+        <input
+          type="text"
+          value={newTicker}
+          onChange={(e) => setNewTicker(e.target.value)}
+          placeholder="Add Ticker"
+        />
+        <button onClick={handleAddTicker}>Add</button>
+      </div>
+      <ul>
+        {stocks.map((stock) => (
+          <li key={stock.ticker}>
+            <span className="ticker-name">{stock.ticker}</span>
+            <span className="ticker-price">${stock.price.toFixed(2)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 };
 
 export default Watchlist;

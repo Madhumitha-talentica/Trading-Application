@@ -1,94 +1,84 @@
 import React, { useState } from 'react';
-import type { Ticker, Holding, Trade, LimitOrder } from '../../types';
+import type { Stock, Order, OrderType } from '../../types';
+import { orderMatchingEngine } from '../../utils/orderMatchingEngine';
 import './TradeExecution.css';
 
 interface TradeExecutionProps {
-    ticker: Ticker;
-    balance: number;
-    holdings: Holding[];
-    onTrade: (trade: Trade) => void;
-    onSetLimitOrder: (order: LimitOrder) => void;
+  ticker: Stock;
 }
 
-const TradeExecution: React.FC<TradeExecutionProps> = ({ ticker, balance, holdings, onTrade, onSetLimitOrder }) => {
-    const [tradeType, setTradeType] = useState<'Buy' | 'Sell'>('Buy');
-    const [amount, setAmount] = useState('');
-    const [limitPrice, setLimitPrice] = useState('');
+const TradeExecution: React.FC<TradeExecutionProps> = ({ ticker }) => {
+  const [side, setSide] = useState<'buy' | 'sell'>('buy');
+  const [shares, setShares] = useState('');
+  const [price, setPrice] = useState('');
+  const [orderType, setOrderType] = useState<OrderType>('market');
 
-    const handleTrade = () => {
-        const tradeAmount = parseFloat(amount);
-        if (isNaN(tradeAmount) || tradeAmount <= 0) {
-            alert('Please enter a valid amount.');
-            return;
-        }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const numShares = parseInt(shares, 10);
+    const limitPrice = parseFloat(price);
 
-        if (tradeType === 'Buy' && balance < ticker.price * tradeAmount) {
-            alert('Insufficient funds.');
-            return;
-        }
+    if (isNaN(numShares) || numShares <= 0) {
+      alert('Please enter a valid number of shares.');
+      return;
+    }
 
-        const holding = holdings.find(h => h.ticker === ticker.name);
-        if (tradeType === 'Sell' && (!holding || holding.amount < tradeAmount)) {
-            alert('Insufficient holdings.');
-            return;
-        }
+    if (orderType === 'limit' && (isNaN(limitPrice) || limitPrice <= 0)) {
+      alert('Please enter a valid limit price.');
+      return;
+    }
 
-        onTrade({
-            ticker: ticker.name,
-            type: tradeType,
-            amount: tradeAmount,
-            price: ticker.price,
-            time: Date.now(),
-        });
-        setAmount('');
+    const order: Omit<Order, 'id' | 'status' | 'timestamp'> = {
+      ticker: ticker.ticker,
+      side,
+      shares: numShares,
+      price: orderType === 'limit' ? limitPrice : ticker.price, // Use ticker price for market order
+      type: orderType,
     };
 
-    const handleSetLimitOrder = () => {
-        const orderAmount = parseFloat(amount);
-        const price = parseFloat(limitPrice);
+    orderMatchingEngine.addOrder({
+      ...order,
+      id: new Date().toISOString(),
+      status: 'pending',
+      timestamp: new Date(),
+    });
 
-        if (isNaN(orderAmount) || orderAmount <= 0 || isNaN(price) || price <= 0) {
-            alert('Please enter a valid amount and price.');
-            return;
-        }
+    setShares('');
+    setPrice('');
+  };
 
-        onSetLimitOrder({
-            ticker: ticker.name,
-            price: price,
-            amount: orderAmount,
-            type: tradeType,
-        });
-        setAmount('');
-        setLimitPrice('');
-    };
-
-    return (
-        <div className="trade-execution">
-            <h3>Trade {ticker.name}</h3>
-            <div className="trade-form">
-                <div className="form-group">
-                    <label>Type</label>
-                    <select value={tradeType} onChange={(e) => setTradeType(e.target.value as 'Buy' | 'Sell')}>
-                        <option value="Buy">Buy</option>
-                        <option value="Sell">Sell</option>
-                    </select>
-                </div>
-                <div className="form-group">
-                    <label>Amount</label>
-                    <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} />
-                </div>
-                <button onClick={handleTrade}>Market Order</button>
-            </div>
-            <div className="limit-order-form">
-                <h4>Limit Order</h4>
-                <div className="form-group">
-                    <label>Trigger Price</label>
-                    <input type="number" value={limitPrice} onChange={(e) => setLimitPrice(e.target.value)} />
-                </div>
-                <button onClick={handleSetLimitOrder}>Set Limit Order</button>
-            </div>
+  return (
+    <div className="trade-execution">
+      <h3>Trade {ticker.ticker}</h3>
+      <form onSubmit={handleSubmit}>
+        <div className="form-group">
+          <label>Side</label>
+          <select value={side} onChange={(e) => setSide(e.target.value as 'buy' | 'sell')}>
+            <option value="buy">Buy</option>
+            <option value="sell">Sell</option>
+          </select>
         </div>
-    );
+        <div className="form-group">
+          <label>Order Type</label>
+          <select value={orderType} onChange={(e) => setOrderType(e.target.value as OrderType)}>
+            <option value="market">Market</option>
+            <option value="limit">Limit</option>
+          </select>
+        </div>
+        <div className="form-group">
+          <label>Shares</label>
+          <input type="number" value={shares} onChange={(e) => setShares(e.target.value)} />
+        </div>
+        {orderType === 'limit' && (
+          <div className="form-group">
+            <label>Limit Price</label>
+            <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
+          </div>
+        )}
+        <button type="submit">Place Order</button>
+      </form>
+    </div>
+  );
 };
 
 export default TradeExecution;

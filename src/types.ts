@@ -1,4 +1,3 @@
-
 export interface Ticker {
     name: string;
     price: number;
@@ -26,3 +25,29 @@ export interface LimitOrder {
     amount: number;
     type: 'Buy' | 'Sell';
 }
+
+export type OrderStatus = 'pending' | 'executed' | 'cancelled';
+
+export type OrderType = 'market' | 'limit';
+
+export type Order = {
+  id: string;
+  ticker: string;
+  side: 'buy' | 'sell';
+  shares: number;
+  price: number;
+  type: OrderType;
+  status: OrderStatus;
+  timestamp: Date;
+};
+
+export type Stock = {
+  ticker: string;
+  price: number;
+};
+
+export type PortfolioItem = {
+  ticker: string;
+  shares: number;
+  purchasePrice: number;
+};

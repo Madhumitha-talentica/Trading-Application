@@ -1,59 +1,43 @@
 import React, { useRef, useEffect } from 'react';
-import type { Ticker } from '../../types';
+import { Stock } from '../../types';
 import './Chart.css';
 
 interface ChartProps {
-    ticker: Ticker;
+  ticker: Stock;
 }
 
 const Chart: React.FC<ChartProps> = ({ ticker }) => {
-    const svgRef = useRef<SVGSVGElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-    useEffect(() => {
-        if (!svgRef.current || ticker.history.length < 2) return;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-        const svg = svgRef.current;
-        const { width, height } = svg.getBoundingClientRect();
-        const padding = 20;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-        const prices = ticker.history.map(p => p.price);
-        const maxPrice = Math.max(...prices);
-        const minPrice = Math.min(...prices);
-        const priceRange = maxPrice - minPrice;
+    const { width, height } = canvas;
+    ctx.clearRect(0, 0, width, height);
 
-        const xScale = (index: number) => {
-            return (index / (ticker.history.length - 1)) * (width - padding * 2) + padding;
-        };
+    // This is a simplified chart. A real implementation would have a history of prices.
+    ctx.fillStyle = '#333';
+    ctx.font = '16px Arial';
+    ctx.fillText(`${ticker.ticker} Price: $${ticker.price.toFixed(2)}`, 10, 20);
 
-        const yScale = (price: number) => {
-            if (priceRange === 0) {
-                return height / 2;
-            }
-            return height - ((price - minPrice) / priceRange) * (height - padding * 2) - padding;
-        };
+    // Draw a simple line representing the price
+    ctx.beginPath();
+    ctx.moveTo(0, height / 2);
+    ctx.lineTo(width, height / 2);
+    ctx.strokeStyle = ticker.price > 100 ? 'green' : 'red'; // Example logic
+    ctx.stroke();
 
-        const pathData = ticker.history
-            .map((point, i) => {
-                const x = xScale(i);
-                const y = yScale(point.price);
-                return `${i === 0 ? 'M' : 'L'} ${x},${y}`;
-            })
-            .join(' ');
+  }, [ticker, ticker.price]);
 
-        const path = svg.querySelector('path');
-        if (path) {
-            path.setAttribute('d', pathData);
-        }
-
-    }, [ticker.history]);
-
-    return (
-        <div className="chart">
-            <svg ref={svgRef} width="100%" height="100%">
-                <path d="" stroke="#007bff" strokeWidth="2" fill="none" />
-            </svg>
-        </div>
-    );
+  return (
+    <div className="chart">
+      <canvas ref={canvasRef} width="500" height="100" />
+    </div>
+  );
 };
 
 export default Chart;

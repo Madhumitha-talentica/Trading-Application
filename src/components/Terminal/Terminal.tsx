@@ -1,36 +1,31 @@
 import React from 'react';
-import type { Ticker, Holding, Trade, LimitOrder } from '../../types';
+import useStore from '../../store/useStore';
 import Chart from './Chart';
 import TradeExecution from './TradeExecution';
 import './Terminal.css';
 
-interface TerminalProps {
-    selectedTicker: Ticker | null;
-    balance: number;
-    holdings: Holding[];
-    onTrade: (trade: Trade) => void;
-    onSetLimitOrder: (order: LimitOrder) => void;
-}
+const Terminal: React.FC = () => {
+  const selectedTicker = useStore((state) => state.stocks[0]); // Default to first stock for now
+  const log = useStore((state) => state.log);
 
-const Terminal: React.FC<TerminalProps> = ({ selectedTicker, balance, holdings, onTrade, onSetLimitOrder }) => {
-    return (
-        <div className="terminal">
-            <div className="chart-container">
-                {selectedTicker ? <Chart ticker={selectedTicker} /> : <div className="placeholder">Select a ticker to view the chart</div>}
-            </div>
-             <div className="trade-execution-container">
-                {selectedTicker && (
-                    <TradeExecution
-                        ticker={selectedTicker}
-                        balance={balance}
-                        holdings={holdings}
-                        onTrade={onTrade}
-                        onSetLimitOrder={onSetLimitOrder}
-                    />
-                )}
-            </div>
-        </div>
-    );
+  return (
+    <div className="terminal">
+      <div className="chart-container">
+        {selectedTicker ? <Chart ticker={selectedTicker} /> : <div className="placeholder">Select a ticker to view the chart</div>}
+      </div>
+      <div className="trade-execution-container">
+        {selectedTicker && <TradeExecution ticker={selectedTicker} />}
+      </div>
+      <div className="log-container">
+        <h3>Activity Log</h3>
+        <ul>
+          {log.map((message, index) => (
+            <li key={index}>{message}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 };
 
 export default Terminal;
