@@ -1,7 +1,12 @@
 .portfolio {
-    width: 25%;
-    padding: 1rem;
-    border-left: 1px solid #333;
+    width: 100%;
+    min-height: 350px;
+    padding: 1.5rem 1.2rem;
+    border-left: 1px solid #3a3a4d;
+    background: linear-gradient(120deg, #23243a 60%, #2e3147 100%);
+    border-radius: 18px;
+    box-shadow: 0 4px 24px #0003;
+    color: #f3f3f3;
 }
 
 .portfolio h2, .portfolio h3 {

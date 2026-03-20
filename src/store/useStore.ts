@@ -1,12 +1,14 @@
 import { create } from 'zustand';
-import { Order, Stock, PortfolioItem } from '../types';
-import { mockPriceEngine } from '../utils/mockPriceEngine';
+import type { Order, Stock, PortfolioItem } from '../types';
+import { startMockPriceEngine } from '../utils/mockPriceEngine';
 
 interface AppState {
   stocks: Stock[];
   portfolio: PortfolioItem[];
   orders: Order[];
   log: string[];
+  selectedTicker: string | null;
+  setSelectedTicker: (ticker: string) => void;
   addOrder: (order: Order) => void;
   updateStockPrice: (ticker: string, price: number) => void;
   executeTrade: (trade: {
@@ -17,6 +19,7 @@ interface AppState {
   }) => void;
   logMessage: (message: string) => void;
 }
+
 
 const useStore = create<AppState>((set, get) => ({
   stocks: [
@@ -31,6 +34,8 @@ const useStore = create<AppState>((set, get) => ({
   ],
   orders: [],
   log: [],
+  selectedTicker: 'AAPL',
+  setSelectedTicker: (ticker) => set(() => ({ selectedTicker: ticker })),
 
   addOrder: (order) => set((state) => ({ orders: [...state.orders, order] })),
 
@@ -85,9 +90,15 @@ const useStore = create<AppState>((set, get) => ({
     set((state) => ({ log: [message, ...state.log.slice(0, 99)] })),
 }));
 
+
+
 // Subscribe to price updates from the mock price engine
-mockPriceEngine.on('priceUpdate', (update) => {
-  useStore.getState().updateStockPrice(update.ticker, update.price);
+import type { Ticker } from '../types';
+startMockPriceEngine((tickers: Ticker[]) => {
+  tickers.forEach((ticker) => {
+    // Map Ticker.name to Stock.ticker
+    useStore.getState().updateStockPrice(ticker.name, ticker.price);
+  });
 });
 
 export default useStore;

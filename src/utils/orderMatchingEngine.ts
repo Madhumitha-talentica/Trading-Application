@@ -6,10 +6,8 @@ class OrderMatchingEngine {
   private unsubscribe: () => void;
 
   constructor() {
-    this.unsubscribe = useStore.subscribe(
-      (state: { stocks: Stock[] }) => state.stocks,
-      (stocks: Stock[]) => this.checkOrders(stocks),
-      { fireImmediately: true }
+    this.unsubscribe = useStore.subscribe((state) =>
+      this.checkOrders(state.stocks)
     );
   }
 

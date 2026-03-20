@@ -1,10 +1,10 @@
-import { useEffect } from 'react';
-import type { Ticker } from './types';
+import type { Ticker } from '../types';
 
 const initialTickers: Ticker[] = [
-    { name: 'BTC', price: 50000, change: 0, history: [{ time: Date.now(), price: 50000 }] },
-    { name: 'ETH', price: 3000, change: 0, history: [{ time: Date.now(), price: 3000 }] },
-    { name: 'SOL', price: 100, change: 0, history: [{ time: Date.now(), price: 100 }] },
+    { name: 'AAPL', price: 150.0, change: 0, history: [{ time: Date.now(), price: 150.0 }] },
+    { name: 'GOOGL', price: 2800.0, change: 0, history: [{ time: Date.now(), price: 2800.0 }] },
+    { name: 'MSFT', price: 300.0, change: 0, history: [{ time: Date.now(), price: 300.0 }] },
+    { name: 'AMZN', price: 3400.0, change: 0, history: [{ time: Date.now(), price: 3400.0 }] },
 ];
 
 let tickers: Ticker[] = initialTickers;
